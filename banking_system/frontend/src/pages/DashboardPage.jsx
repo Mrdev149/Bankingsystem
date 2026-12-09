@@ -3,8 +3,9 @@ import { Link } from "react-router-dom";
 import { api, errorMessage } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
 import { money, when } from "../format";
-import { sentenceCase, statusClass } from "../presentation";
 import Icon from "../components/Icons";
+import PageHeader from "../components/PageHeader";
+import AccountCard from "../components/AccountCard";
 
 export default function DashboardPage() {
   const { session } = useAuth();
@@ -34,7 +35,8 @@ export default function DashboardPage() {
 
   return (
     <>
-      <div className="page-header"><h1>Welcome, {session.fullName}</h1></div>
+      <PageHeader title="Dashboard" description="A clear view of your accounts, activity, and banking updates." />
+      <section className="welcome-banner"><span className="welcome-mark"><Icon name="bank" /></span><div><span className="eyebrow">People's Bank</span><h2>Welcome back, {session.fullName}</h2><p>Your banking, at a glance.</p></div></section>
       {session.role === "CUSTOMER" && <section className="dashboard-quick-actions" aria-label="Quick actions">
         <Link className="dashboard-action-card" to="/transfer"><span className="home-icon"><Icon name="transfer" /></span><span><strong>Transfer money</strong><small>Send money between accounts</small></span><span className="home-card-arrow" aria-hidden="true">→</span></Link>
         <Link className="dashboard-action-card" to="/loans"><span className="home-icon"><Icon name="loan" /></span><span><strong>Explore loans</strong><small>Review your borrowing options</small></span><span className="home-card-arrow" aria-hidden="true">→</span></Link>
@@ -44,18 +46,16 @@ export default function DashboardPage() {
         <p className="balance">Salary: {money(employee.salary)}</p></section>}
       <section className="card">
         <div className="section-heading"><h2>Your accounts</h2><Link to="/accounts">Manage accounts</Link></div>
-        {accounts.length === 0 && <p className="muted">No accounts yet. Open an account to get started.</p>}
-        <div className="account-grid">{accounts.map((account) => <Link className="account-tile" key={account.id} to={`/accounts/${account.id}`}>
-          <span className="badge">{sentenceCase(account.type)}</span><span className={`badge ${statusClass(account.status)}`}>{sentenceCase(account.status)}</span>
-          <strong>{account.accountNumber}</strong>
-          <span className="balance">{money(account.balance)}</span>
-        </Link>)}</div>
+        {accounts.length === 0 && <div className="empty-state"><span className="empty-state-icon"><Icon name="wallet" /></span><p>No accounts yet. Open an account to get started.</p></div>}
+        <div className="account-grid">{accounts.map((account) => <AccountCard account={account} key={account.id} />)}
+          {session.role === "CUSTOMER" && <Link className="open-account-tile" to="/accounts"><span className="home-icon"><Icon name="wallet" /></span><strong>Open new account</strong><span>Choose an account for your needs</span><span className="home-card-arrow" aria-hidden="true">+</span></Link>}
+        </div>
       </section>
       <section className="card">
         <div className="section-heading"><h2>Notifications</h2>
           {notifications.some((item) => !item.read) && <button className="secondary" onClick={markRead}>Mark all read</button>}
         </div>
-        {notifications.length === 0 ? <p className="muted">No notifications.</p> :
+        {notifications.length === 0 ? <div className="empty-state"><span className="empty-state-icon"><Icon name="check" /></span><p>No notifications yet.</p></div> :
           <ul className="notification-list">{notifications.map((item) => <li key={item.id} className={item.read ? "read muted" : "unread"}>
             {!item.read && <span className="unread-dot" aria-label="Unread" />}
             <span>{item.message}<small>{when(item.createdAt)}</small></span></li>)}</ul>}

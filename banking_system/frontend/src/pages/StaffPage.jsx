@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, errorMessage } from "../api/client";
 import { money } from "../format";
+import FloatField from "../components/FloatField";
+import Icon from "../components/Icons";
+import PageHeader from "../components/PageHeader";
 
 export default function StaffPage() {
   const [staff, setStaff] = useState([]);
@@ -30,15 +33,15 @@ export default function StaffPage() {
     } catch (e) { setError(errorMessage(e)); }
   }
 
-  return <><div className="page-header"><h1>Staff</h1></div>{error && <div className="err" role="alert">{error}</div>}{message && <div className="ok" role="status">{message}</div>}
+  return <><PageHeader title="Staff" description="Review team details and manage promotions." />{error && <div className="err field-error" role="alert"><Icon name="shield" />{error}</div>}{message && <div className="ok" role="status">{message}</div>}
     <section className="card table-wrap"><table><thead><tr><th>Name</th><th>Branch</th><th>Title</th><th className="numeric">Salary</th><th>Joined</th><th></th></tr></thead>
       <tbody>{staff.map((employee) => <tr key={employee.id}><td>{employee.fullName}</td><td>{employee.branch}</td><td>{employee.jobTitle}</td>
         <td className="numeric">{money(employee.salary)}</td><td>{employee.hiredOn}</td><td><button className="link" onClick={() => pick(employee)}>Promote</button></td></tr>)}</tbody>
-    </table>{!staff.length && <p className="empty-state">No staff records found.</p>}</section>
+    </table>{!staff.length && <div className="empty-state"><span className="empty-state-icon"><Icon name="staff" /></span><p>No staff records found.</p></div>}</section>
     {selected && <form className="card form-card" onSubmit={promote}><h2>Promote {selected.fullName}</h2>
-      <label className="field"><span>New title</span><input value={title} onChange={(event) => setTitle(event.target.value)} required maxLength={60} /></label>
-      <label className="field"><span>New salary (INR)</span><input type="number" min="0.01" step="0.01" value={salary} onChange={(event) => setSalary(event.target.value)} required /></label>
-      <label className="field"><span>Bonus (INR)</span><input type="number" min="0" step="0.01" value={bonus} onChange={(event) => setBonus(event.target.value)} /></label>
+      <FloatField label="New title" icon="staff" value={title} onChange={(event) => setTitle(event.target.value)} required maxLength={60} />
+      <FloatField label="New salary (INR)" icon="rupee" prefix="₹" type="number" min="0.01" step="0.01" value={salary} onChange={(event) => setSalary(event.target.value)} required />
+      <FloatField label="Bonus (INR)" icon="rupee" prefix="₹" type="number" min="0" step="0.01" value={bonus} onChange={(event) => setBonus(event.target.value)} />
       <div className="row"><button>Save promotion</button><button type="button" className="secondary" onClick={() => setSelected(null)}>Cancel</button></div>
     </form>}
   </>;

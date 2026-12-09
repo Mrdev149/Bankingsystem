@@ -4,6 +4,9 @@ import { api, errorMessage } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
 import { money, when } from "../format";
 import { sentenceCase, signedMoney, statusClass } from "../presentation";
+import FloatField from "../components/FloatField";
+import Icon from "../components/Icons";
+import PageHeader from "../components/PageHeader";
 
 export default function AccountPage() {
   const { id } = useParams();
@@ -47,32 +50,33 @@ export default function AccountPage() {
     } catch (e) { setError(errorMessage(e)); }
   }
 
-  if (!account) return <><div className="page-header"><h1>Account details</h1></div>
+  if (!account) return <><PageHeader title="Account details" description="View account information and recent transactions." />
     {error ? <div className="err" role="alert">{error}</div> : <div className="card empty-state">Loading account…</div>}</>;
   return (
     <>
-      <div className="page-header"><div><p><Link to="/accounts">← All accounts</Link></p><h1>Account details</h1></div></div>
-      <section className="card account-overview">
-        <div><span className="badge">{sentenceCase(account.type)}</span> <span className={`badge ${statusClass(account.status)}`}>{sentenceCase(account.status)}</span>
+      <PageHeader title="Account details" description="View account information and recent transactions." />
+      <p className="page-back-link"><Link to="/accounts">← All accounts</Link></p>
+      <section className="account-detail-card">
+        <div className="account-detail-heading"><span className="badge">{sentenceCase(account.type)}</span> <span className={`badge ${statusClass(account.status)}`}>{sentenceCase(account.status)}</span>
           <h2 className="account-number">{account.accountNumber}</h2><p className="muted">Opened {when(account.createdAt)}</p></div>
-        <p className="balance">{money(account.balance)}</p>
+        <div><span className="account-card-balance-label">Available balance</span><p className="balance">{money(account.balance)}</p></div>
       </section>
       {error && <div className="err" role="alert">{error}</div>}{message && <div className="ok" role="status">{message}</div>}
       {(session.role === "CUSTOMER" || session.role === "CASHIER" || session.role === "MANAGER") && <div className="two-columns">
         <form className="card" onSubmit={(event) => cash("deposit", event)}>
-          <h2>Deposit</h2><label className="field"><span>Amount (INR)</span><input type="number" min="0.01" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} required /></label>
-          <label className="field"><span>Description</span><input value={description} onChange={(event) => setDescription(event.target.value)} maxLength={200} /></label>
+          <h2>Deposit</h2><FloatField label="Amount (INR)" icon="rupee" prefix="₹" type="number" min="0.01" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} required />
+          <FloatField label="Description" icon="person" value={description} onChange={(event) => setDescription(event.target.value)} maxLength={200} />
           <button>Deposit</button>
         </form>
         <form className="card" onSubmit={transfer}>
-          <h2>Transfer</h2><label className="field"><span>Recipient account number</span><input value={recipient} onChange={(event) => setRecipient(event.target.value)} required /></label>
-          <label className="field"><span>Amount (INR)</span><input type="number" min="0.01" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} required /></label>
-          <label className="field"><span>Description</span><input value={description} onChange={(event) => setDescription(event.target.value)} maxLength={200} /></label>
+          <h2>Transfer</h2><FloatField label="Recipient account number" icon="building" value={recipient} onChange={(event) => setRecipient(event.target.value)} required />
+          <FloatField label="Amount (INR)" icon="rupee" prefix="₹" type="number" min="0.01" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} required />
+          <FloatField label="Description" icon="person" value={description} onChange={(event) => setDescription(event.target.value)} maxLength={200} />
           <button>Transfer</button>
         </form>
         <form className="card" onSubmit={(event) => cash("withdraw", event)}>
-          <h2>Withdraw</h2><label className="field"><span>Amount (INR)</span><input type="number" min="0.01" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} required /></label>
-          <label className="field"><span>Description</span><input value={description} onChange={(event) => setDescription(event.target.value)} maxLength={200} /></label>
+          <h2>Withdraw</h2><FloatField label="Amount (INR)" icon="rupee" prefix="₹" type="number" min="0.01" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} required />
+          <FloatField label="Description" icon="person" value={description} onChange={(event) => setDescription(event.target.value)} maxLength={200} />
           <button className="danger">Withdraw</button>
         </form>
       </div>}
@@ -82,7 +86,7 @@ export default function AccountPage() {
             <td>{when(item.createdAt)}</td><td>{sentenceCase(item.type)}</td><td className={item.direction === "CREDIT" ? "credit" : "debit"}>{sentenceCase(item.direction)}</td>
             <td className={`numeric ${item.direction === "CREDIT" ? "credit" : "debit"}`}>{signedMoney(item.amount, item.direction)}</td><td className="numeric">{money(item.balanceAfter)}</td><td>{item.description}</td>
           </tr>)}</tbody></table></div>
-        {!history.length && <p className="empty-state">No transactions yet.</p>}
+        {!history.length && <div className="empty-state"><span className="empty-state-icon"><Icon name="transfer" /></span><p>No transactions yet.</p></div>}
       </section>
     </>
   );

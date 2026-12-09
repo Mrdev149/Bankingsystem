@@ -4,6 +4,7 @@ import { useAuth } from "../auth/AuthContext";
 import Icon from "../components/Icons";
 import LoginPrompt from "../components/LoginPrompt";
 import TopNav from "../components/TopNav";
+import SiteFooter from "../components/SiteFooter";
 
 const loans = [
   ["Home loan", "8.50% p.a.", "A considered way to plan for a place of your own."],
@@ -16,12 +17,6 @@ const accounts = [
   ["Savings account", "A simple everyday account for your money."],
   ["Fixed deposit", "Set aside money for a planned future."],
   ["Current account", "An account for managing day-to-day payments."],
-];
-
-const contacts = [
-  ["Customer care", "1800-000-0101"],
-  ["Loans helpdesk", "1800-000-0102"],
-  ["Account support", "1800-000-0103"],
 ];
 
 export default function HomePage() {
@@ -42,7 +37,7 @@ export default function HomePage() {
   return (
     <div className="public-site">
       <TopNav />
-      <main className="home-page">
+      <main id="main" className="home-page">
         <section className="home-hero">
           <div className="home-hero-copy">
             <span className="eyebrow">Banking for your next chapter</span>
@@ -103,15 +98,7 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="public-footer">
-        <div className="public-footer-inner">
-          <div><Link className="footer-brand" to="/home"><span className="brand-mark"><Icon name="bank" /></span><strong>People's Bank</strong></Link>
-            <p>Portfolio project. All data is fake. This is not a real bank.</p></div>
-          <div className="footer-contacts" aria-label="Contact information">
-            {contacts.map(([label, number]) => <p key={label}><span>{label}</span><strong>{number}</strong></p>)}
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
       <LoginPrompt open={Boolean(prompt)} unavailable={prompt === "unavailable"} onClose={() => setPrompt(null)} onLogin={() => {
         setPrompt(null);
         navigate("/login");

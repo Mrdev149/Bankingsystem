@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { api, errorMessage } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
-import { money } from "../format";
-import { sentenceCase, statusClass } from "../presentation";
+import Icon from "../components/Icons";
+import PageHeader from "../components/PageHeader";
+import AccountCard from "../components/AccountCard";
 
 export default function AccountsPage() {
   const { session } = useAuth();
@@ -25,19 +25,16 @@ export default function AccountsPage() {
 
   return (
     <>
-      <div className="page-header"><h1>Accounts</h1></div>
+      <PageHeader title="Accounts" description="Manage your accounts and see each balance at a glance." />
       {error && <div className="err" role="alert">{error}</div>}{message && <div className="ok" role="status">{message}</div>}
-      {session.role === "CUSTOMER" && <form className="card open-account-form" onSubmit={openAccount}>
-        <label className="field" htmlFor="account-type"><span>Open an account</span><select id="account-type" value={type} onChange={(event) => setType(event.target.value)}>
+      {session.role === "CUSTOMER" && <form className="account-open-tile" onSubmit={openAccount}>
+        <div className="account-open-heading"><span className="home-icon"><Icon name="wallet" /></span><div><h2>Open a new account</h2><p>Choose an account for your everyday banking.</p></div></div>
+        <label className="field" htmlFor="account-type"><span>Account type</span><select id="account-type" value={type} onChange={(event) => setType(event.target.value)}>
           <option value="SAVINGS">Savings</option><option value="CHECKING">Checking</option>
         </select></label><button>Open account</button>
       </form>}
-      <div className="account-grid">{accounts.map((account) => <Link className="account-tile" key={account.id} to={`/accounts/${account.id}`}>
-        <span className="badge">{sentenceCase(account.type)}</span><span className={`badge ${statusClass(account.status)}`}>{sentenceCase(account.status)}</span>
-        <strong>{account.accountNumber}</strong>
-        <span className="balance">{money(account.balance)}</span>
-      </Link>)}</div>
-      {!accounts.length && <section className="card empty-state">No accounts yet.</section>}
+      <div className="account-grid">{accounts.map((account) => <AccountCard account={account} key={account.id} />)}</div>
+      {!accounts.length && <section className="card empty-state"><span className="empty-state-icon"><Icon name="wallet" /></span><p>No accounts yet.</p></section>}
     </>
   );
 }

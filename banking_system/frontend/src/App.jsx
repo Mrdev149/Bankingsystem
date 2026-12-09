@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./auth/AuthContext";
 import Layout from "./components/Layout";
 import ProtectedRoute from "./components/ProtectedRoute";
+import AboutPage from "./pages/AboutPage";
 import AccountPage from "./pages/AccountPage";
 import AccountsPage from "./pages/AccountsPage";
 import ApprovalsPage from "./pages/ApprovalsPage";
@@ -20,6 +21,7 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/home" element={<HomePage />} />
+      <Route path="/about" element={<AboutPage />} />
       <Route path="/" element={session ? <Layout /> : <Navigate to="/home" replace />}>
         <Route index element={<DashboardPage />} />
       </Route>
