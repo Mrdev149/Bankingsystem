@@ -1,0 +1,37 @@
+import { Navigate, Route, Routes } from "react-router-dom";
+import { useAuth } from "./auth/AuthContext";
+import Layout from "./components/Layout";
+import ProtectedRoute from "./components/ProtectedRoute";
+import AccountPage from "./pages/AccountPage";
+import AccountsPage from "./pages/AccountsPage";
+import ApprovalsPage from "./pages/ApprovalsPage";
+import AuditPage from "./pages/AuditPage";
+import CounterPage from "./pages/CounterPage";
+import DashboardPage from "./pages/DashboardPage";
+import LoansPage from "./pages/LoansPage";
+import LoginPage from "./pages/LoginPage";
+import StaffPage from "./pages/StaffPage";
+import TransferPage from "./pages/TransferPage";
+
+export default function App() {
+  const { session } = useAuth();
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route element={<ProtectedRoute />}>
+        <Route element={<Layout />}>
+          <Route index element={<DashboardPage />} />
+          <Route path="accounts" element={<AccountsPage />} />
+          <Route path="accounts/:id" element={<AccountPage />} />
+          <Route path="transfer" element={<TransferPage />} />
+          <Route path="loans" element={<LoansPage />} />
+          <Route path="approvals" element={<ApprovalsPage />} />
+          <Route path="staff" element={<StaffPage />} />
+          <Route path="counter" element={<CounterPage />} />
+          <Route path="audit" element={<AuditPage />} />
+        </Route>
+      </Route>
+      <Route path="*" element={<Navigate to={session ? "/" : "/login"} replace />} />
+    </Routes>
+  );
+}

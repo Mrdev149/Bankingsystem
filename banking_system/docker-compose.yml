@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: bank
+      POSTGRES_USER: bank
+      POSTGRES_PASSWORD: bank
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bank -d bank"]
+      interval: 5s
+      retries: 10
+  backend:
+    build: ./monolith
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/bank
+      DB_USER: bank
+      DB_PASSWORD: bank
+      JWT_SECRET: ${JWT_SECRET:-local-dev-secret-at-least-32-bytes-long-xx}
+      CORS_ORIGINS: http://localhost:5173
+      DEMO_MODE: "true"
+    ports:
+      - "8080:8080"
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:8080
+    ports:
+      - "5173:80"
+volumes:
+  pgdata:
