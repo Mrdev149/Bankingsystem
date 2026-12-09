@@ -4,6 +4,7 @@ import { api, errorMessage } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
 import { money, when } from "../format";
 import { sentenceCase, statusClass } from "../presentation";
+import Icon from "../components/Icons";
 
 export default function DashboardPage() {
   const { session } = useAuth();
@@ -34,6 +35,10 @@ export default function DashboardPage() {
   return (
     <>
       <div className="page-header"><h1>Welcome, {session.fullName}</h1></div>
+      {session.role === "CUSTOMER" && <section className="dashboard-quick-actions" aria-label="Quick actions">
+        <Link className="dashboard-action-card" to="/transfer"><span className="home-icon"><Icon name="transfer" /></span><span><strong>Transfer money</strong><small>Send money between accounts</small></span><span className="home-card-arrow" aria-hidden="true">→</span></Link>
+        <Link className="dashboard-action-card" to="/loans"><span className="home-icon"><Icon name="loan" /></span><span><strong>Explore loans</strong><small>Review your borrowing options</small></span><span className="home-card-arrow" aria-hidden="true">→</span></Link>
+      </section>}
       {error && <div className="err" role="alert">{error}</div>}
       {employee && <section className="card"><h2>Staff profile</h2><p>{employee.jobTitle} · {employee.branch}</p>
         <p className="balance">Salary: {money(employee.salary)}</p></section>}

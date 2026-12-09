@@ -8,6 +8,7 @@ import ApprovalsPage from "./pages/ApprovalsPage";
 import AuditPage from "./pages/AuditPage";
 import CounterPage from "./pages/CounterPage";
 import DashboardPage from "./pages/DashboardPage";
+import HomePage from "./pages/HomePage";
 import LoansPage from "./pages/LoansPage";
 import LoginPage from "./pages/LoginPage";
 import StaffPage from "./pages/StaffPage";
@@ -18,9 +19,12 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/home" element={<HomePage />} />
+      <Route path="/" element={session ? <Layout /> : <Navigate to="/home" replace />}>
+        <Route index element={<DashboardPage />} />
+      </Route>
       <Route element={<ProtectedRoute />}>
         <Route element={<Layout />}>
-          <Route index element={<DashboardPage />} />
           <Route path="accounts" element={<AccountsPage />} />
           <Route path="accounts/:id" element={<AccountPage />} />
           <Route path="transfer" element={<TransferPage />} />

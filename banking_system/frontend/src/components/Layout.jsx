@@ -16,7 +16,7 @@ export default function Layout() {
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <Link className="brand" to="/"><span className="brand-mark"><Icon name="bank" /></span><span>Demo Bank</span></Link>
+        <Link className="brand" to={session ? "/" : "/home"}><span className="brand-mark"><Icon name="bank" /></span><span>People's Bank</span></Link>
         <nav className="sidebar-nav" aria-label="Main navigation">
           {links.map(([label, path]) => <NavLink key={path} to={path} end={path === "/"}>
             <Icon name={{ Dashboard: "dashboard", Accounts: "wallet", Loans: "loan", Transfer: "transfer", Counter: "counter", Approvals: "approvals", Staff: "staff", Audit: "audit" }[label]} />

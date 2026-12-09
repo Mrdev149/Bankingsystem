@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { errorMessage } from "../api/client";
 import WakeUpBanner from "../components/WakeUpBanner";
@@ -35,8 +35,8 @@ export default function LoginPage() {
       <WakeUpBanner />
       <main className="login-layout">
         <section className="login-brand-panel">
-          <div className="brand"><span className="brand-mark"><Icon name="bank" /></span><span>Demo Bank</span></div>
-          <div className="login-copy"><h1>Demo Bank</h1><p>A portfolio project built with React and Spring Boot. All data is fake and resets nightly.</p></div>
+          <Link className="brand" to="/home"><span className="brand-mark"><Icon name="bank" /></span><span>People's Bank</span></Link>
+          <div className="login-copy"><h1>People's Bank</h1><p>A portfolio project built with React and Spring Boot. All data is fake and resets nightly.</p></div>
         </section>
         <div className="login-content">
           <section className="login-demo">

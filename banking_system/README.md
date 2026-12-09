@@ -35,6 +35,3 @@ The Render blueprint describes a Spring Boot API and static frontend; PostgreSQL
 
 GitHub Actions builds and verifies the backend and frontend. The optional keep-warm workflow uses the `API_URL` repository variable as a backup to an uptime monitor.
 
-## Trade-offs and phase 2
-
-This is a demo, not a real bank: there is no KYC, real payment processing, card storage, or production-grade security review. Phase 2 candidates include payment-token integration, invoices/subscriptions/refunds, WebSockets, and stronger deployment/security hardening. The later microservices blueprint is intentionally not implemented in this Part 1–4 milestone.
