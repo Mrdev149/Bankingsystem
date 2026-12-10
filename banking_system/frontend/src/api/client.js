@@ -42,7 +42,8 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(undefined, async (error) => {
   const config = error.config;
   const retryable = !error.response || [502, 503, 504].includes(error.response.status);
-  if (!config || !retryable || (config.__retryCount ?? 0) >= 12) {
+  const maxRetries = config?._retries ?? 12;
+  if (!config || !retryable || maxRetries <= 0 || (config.__retryCount ?? 0) >= maxRetries) {
     setWaking(false);
     return Promise.reject(error);
   }

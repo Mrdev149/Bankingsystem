@@ -35,7 +35,7 @@ export default function HomePage() {
   }
 
   return (
-    <div className="public-site">
+    <div className="public-site home-site">
       <TopNav />
       <main id="main" className="home-page">
         <section className="home-hero">

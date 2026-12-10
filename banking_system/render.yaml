@@ -2,7 +2,7 @@ services:
   - type: web
     name: bank-api
     runtime: docker
-    rootDir: monolith
+    rootDir: backend
     dockerfilePath: ./Dockerfile
     plan: free
     healthCheckPath: /actuator/health
@@ -19,6 +19,10 @@ services:
         generateValue: true
       - key: DEMO_MODE
         value: "true"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
   - type: web
     name: bank-web
     runtime: static

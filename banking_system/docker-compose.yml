@@ -14,7 +14,7 @@ services:
       interval: 5s
       retries: 10
   backend:
-    build: ./monolith
+    build: ./backend
     depends_on:
       db:
         condition: service_healthy
@@ -25,6 +25,8 @@ services:
       JWT_SECRET: ${JWT_SECRET:-local-dev-secret-at-least-32-bytes-long-xx}
       CORS_ORIGINS: http://localhost:5173
       DEMO_MODE: "true"
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
     ports:
       - "8080:8080"
   frontend:

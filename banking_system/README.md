@@ -27,7 +27,7 @@ docker compose up --build
 
 Open `http://localhost:5173`. Demo users are also available as `demo_customer`, `demo_cashier`, and `demo_manager`, all with password `Demo@1234`. Seeded account numbers are `100000000001`, `100000000002`, and `100000000003`.
 
-For a fast development loop, start only `db` with Docker Compose, then run `.\mvnw.cmd -f monolith\pom.xml spring-boot:run` from this directory and `npm run dev` from `frontend`. The API docs are at `http://localhost:8080/swagger-ui.html`.
+For a fast development loop, start only `db` with Docker Compose, then run `.\backend\mvnw.cmd -f backend\pom.xml spring-boot:run` from this directory and `npm run dev` from `frontend`. The backend loads the root `.env` when present, including `GEMINI_API_KEY`; restart it after changing the file. The API docs are at `http://localhost:8080/swagger-ui.html`.
 
 ## Deployment
 
