@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-export default function LoginPrompt({ open, onClose, onLogin, unavailable = false }) {
+export default function LoginPrompt({ open, onClose, onLogin }) {
   const firstAction = useRef(null);
   const dialog = useRef(null);
 
@@ -45,12 +45,12 @@ export default function LoginPrompt({ open, onClose, onLogin, unavailable = fals
     <div className="dialog-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <section ref={dialog} className="dialog-card" role="dialog" aria-modal="true" aria-labelledby="prompt-title">
         <button ref={firstAction} className="dialog-close" type="button" aria-label="Close dialog" onClick={onClose}>×</button>
-        <h2 id="prompt-title">{unavailable ? "Fixed deposit" : "Log in to continue"}</h2>
-        <p>{unavailable ? "Fixed deposits are not available in this demo yet." : "Please log in or create an account to use this service."}</p>
-        {unavailable ? <button className="secondary" type="button" onClick={onClose}>Close</button> : <div className="row dialog-actions">
+        <h2 id="prompt-title">Log in to continue</h2>
+        <p>Please log in or create an account to use this service.</p>
+        <div className="row dialog-actions">
           <button type="button" onClick={onLogin}>Log in</button>
           <button className="secondary" type="button" onClick={onLogin}>Create account</button>
-        </div>}
+        </div>
       </section>
     </div>
   );

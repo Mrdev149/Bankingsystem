@@ -4,6 +4,18 @@ import { api, errorMessage } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
 import "./assistant.css";
 
+function getConversationId() {
+  try {
+    const stored = sessionStorage.getItem("bank.ai.conversationId");
+    if (stored) return stored;
+    const id = crypto.randomUUID();
+    sessionStorage.setItem("bank.ai.conversationId", id);
+    return id;
+  } catch {
+    return crypto.randomUUID();
+  }
+}
+
 export default function AssistantWidget() {
   const { session } = useAuth();
   const navigate = useNavigate();
@@ -11,6 +23,7 @@ export default function AssistantWidget() {
   const [text, setText] = useState("");
   const [messages, setMessages] = useState([{ from: "bot", text: "Hi! How can I help?" }]);
   const [busy, setBusy] = useState(false);
+  const [conversationId] = useState(getConversationId);
 
   function add(message) {
     setMessages((current) => [...current, message]);
@@ -25,7 +38,7 @@ export default function AssistantWidget() {
     setBusy(true);
     add({ from: "me", text: message });
     try {
-      const { data } = await api.post("/api/ai/chat", { message }, { _retries: 0, timeout: 20000 });
+      const { data } = await api.post("/api/ai/chat", { message, conversationId }, { _retries: 0, timeout: 60000 });
       if (session && data.role === "GUEST") {
         add({ from: "bot", text: "Your session has expired. Please log in again." });
       } else {

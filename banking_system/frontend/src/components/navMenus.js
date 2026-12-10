@@ -66,8 +66,9 @@ export const navMenus = {
         name: "Fixed deposit",
         icon: "lock",
         bullets: [
-          "Lock money for a fixed period.",
-          "Not available in this demo yet.",
+          "Earn 6.50% p.a. simple interest in this demo.",
+          "Choose a term from 6 to 60 months.",
+          "Redeem your deposit and interest at maturity.",
         ],
       },
       {

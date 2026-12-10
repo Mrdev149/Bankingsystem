@@ -79,9 +79,7 @@ export default function TopNav() {
     setOpenGroup(null);
     setMobileOpen(false);
     pendingRowFocus.current = null;
-    if (path === "fixed") {
-      setPrompt(session ? "unavailable" : "login");
-    } else if (!session) {
+    if (!session) {
       setPrompt("login");
     } else {
       navigate(path);
@@ -130,7 +128,7 @@ export default function TopNav() {
 
   function activateMenuItem(group, item) {
     if (group === "loans") openService("/loans");
-    if (group === "accounts") openService(item.id === "fixed-deposit" ? "fixed" : "/");
+    if (group === "accounts") openService(item.id === "fixed-deposit" ? "/fixed-deposits" : "/");
   }
 
   function renderMegaGroup(name) {
@@ -259,7 +257,7 @@ export default function TopNav() {
       </header>
       {openGroup && !mobileOpen && <button className="mega-menu-scrim" type="button" aria-label="Close navigation menu"
         onClick={() => setOpenGroup(null)} />}
-      <LoginPrompt open={Boolean(prompt)} unavailable={prompt === "unavailable"} onClose={() => setPrompt(null)} onLogin={() => {
+      <LoginPrompt open={Boolean(prompt)} onClose={() => setPrompt(null)} onLogin={() => {
         setPrompt(null);
         navigate("/login");
       }} />

@@ -4,6 +4,7 @@ import com.bankdemo.auth.AuthDtos.AuthResponse;
 import com.bankdemo.auth.AuthDtos.LoginRequest;
 import com.bankdemo.auth.AuthDtos.RegisterRequest;
 import com.bankdemo.common.ApiException;
+import com.bankdemo.common.AuthUser;
 import com.bankdemo.common.Role;
 import com.bankdemo.user.User;
 import com.bankdemo.user.UserRepository;
@@ -58,6 +59,14 @@ public class AuthService {
                 .orElseThrow(() -> ApiException.notFound("Demo user not found"));
         return toResponse(user);
     }
+
+    @Transactional(readOnly = true)
+    public UserProfile profile(AuthUser actor) {
+        User user = users.findById(actor.id()).orElseThrow(() -> ApiException.notFound("User not found"));
+        return new UserProfile(user.getFullName(), user.getRole());
+    }
+
+    public record UserProfile(String displayName, Role role) { }
 
     private AuthResponse toResponse(User user) {
         return new AuthResponse(jwt.generate(user), user.getUsername(), user.getFullName(), user.getRole());

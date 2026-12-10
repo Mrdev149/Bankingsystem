@@ -21,6 +21,6 @@ public class AiController {
 
     @PostMapping("/chat")
     public ChatResponse chat(@AuthenticationPrincipal AuthUser user, @Valid @RequestBody ChatRequest request) {
-        return assistant.handle(user, request.message());
+        return assistant.handle(user, request.message(), request.conversationId());
     }
 }

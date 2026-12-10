@@ -50,7 +50,7 @@ public class DemoDataService {
 
     @Transactional
     public void truncate() {
-        jdbc.execute("TRUNCATE TABLE audit_logs, notifications, promotions, employees, loans, "
+        jdbc.execute("TRUNCATE TABLE audit_logs, notifications, promotions, employees, loans, fixed_deposits, "
                 + "ledger_entries, transactions, accounts, users RESTART IDENTITY CASCADE");
     }
 

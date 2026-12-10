@@ -22,7 +22,7 @@ import java.util.UUID;
 @Setter
 @NoArgsConstructor
 public class BankTransaction {
-    public enum Type { TRANSFER, DEPOSIT, WITHDRAWAL, LOAN_DISBURSEMENT }
+    public enum Type { TRANSFER, DEPOSIT, WITHDRAWAL, LOAN_DISBURSEMENT, FIXED_DEPOSIT_PLACEMENT, FIXED_DEPOSIT_MATURITY }
     public enum Status { COMPLETED, REVERSED }
 
     @Id

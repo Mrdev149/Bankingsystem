@@ -11,9 +11,11 @@ export function statusClass(status) {
   switch (String(status ?? "").toUpperCase()) {
     case "ACTIVE":
     case "APPROVED":
+    case "REDEEMED":
       return "status-success";
     case "PENDING":
     case "FROZEN":
+    case "MATURED":
       return "status-warning";
     case "REJECTED":
       return "status-danger";

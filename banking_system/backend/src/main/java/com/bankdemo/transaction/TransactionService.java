@@ -5,6 +5,7 @@ import com.bankdemo.account.AccountRepository;
 import com.bankdemo.audit.AuditService;
 import com.bankdemo.common.ApiException;
 import com.bankdemo.common.AuthUser;
+import com.bankdemo.common.Role;
 import com.bankdemo.notification.NotificationService;
 import com.bankdemo.transaction.TransactionDtos.CashRequest;
 import com.bankdemo.transaction.TransactionDtos.TransactionDto;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 
 @Service
@@ -120,12 +122,94 @@ public class TransactionService {
         post(transaction, account, LedgerEntry.Direction.CREDIT);
     }
 
+    @Transactional
+    public void fixedDepositPayout(AuthUser actor, Long accountId, BigDecimal amount, Long fixedDepositId) {
+        if (actor == null || actor.role() != Role.CUSTOMER) {
+            throw ApiException.forbidden("Only customers can redeem fixed deposits");
+        }
+        if (accountId == null || amount == null || amount.signum() <= 0
+                || fixedDepositId == null || fixedDepositId <= 0) {
+            throw ApiException.badRequest("Invalid fixed deposit payout");
+        }
+        String key = "fd-maturity-" + fixedDepositId;
+        var existing = transactions.findByInitiatedByAndIdempotencyKey(actor.id(), key);
+        if (existing.isPresent()) {
+            BankTransaction transaction = existing.get();
+            if (transaction.getType() != BankTransaction.Type.FIXED_DEPOSIT_MATURITY
+                    || transaction.getStatus() != BankTransaction.Status.COMPLETED
+                    || !accountId.equals(transaction.getToAccountId())
+                    || amount.compareTo(transaction.getAmount()) != 0) {
+                throw ApiException.conflict("Fixed deposit payout key was already used");
+            }
+            return;
+        }
+        Account account = pick(accounts.lockAllByIdIn(List.of(accountId)), accountId);
+        requireAccess(actor, account);
+        requireActive(account);
+        BankTransaction transaction = newTransaction(BankTransaction.Type.FIXED_DEPOSIT_MATURITY, amount,
+                actor.id(), key, "Fixed deposit maturity payout #" + fixedDepositId);
+        transaction.setToAccountId(account.getId());
+        transactions.save(transaction);
+        post(transaction, account, LedgerEntry.Direction.CREDIT);
+        audit.log(actor.username(), "FIXED_DEPOSIT_PAYOUT", "Transaction", transaction.getReference(),
+                amount + " credited to " + account.getAccountNumber());
+    }
+
+    @Transactional
+    public void fixedDepositPlacement(AuthUser actor, Long accountId, BigDecimal amount, String idempotencyKey) {
+        if (actor == null || actor.role() != Role.CUSTOMER) {
+            throw ApiException.forbidden("Only customers can open fixed deposits");
+        }
+        if (accountId == null || amount == null || amount.signum() <= 0
+                || idempotencyKey == null || idempotencyKey.isBlank() || idempotencyKey.length() > 64) {
+            throw ApiException.badRequest("Invalid fixed deposit placement");
+        }
+        var existing = transactions.findByInitiatedByAndIdempotencyKey(actor.id(), idempotencyKey);
+        if (existing.isPresent()) {
+            BankTransaction transaction = existing.get();
+            if (transaction.getType() != BankTransaction.Type.FIXED_DEPOSIT_PLACEMENT
+                    || transaction.getStatus() != BankTransaction.Status.COMPLETED
+                    || !accountId.equals(transaction.getFromAccountId())
+                    || amount.compareTo(transaction.getAmount()) != 0) {
+                throw ApiException.conflict("Fixed deposit placement key was already used");
+            }
+            return;
+        }
+
+        Account account = pick(accounts.lockAllByIdIn(List.of(accountId)), accountId);
+        requireAccess(actor, account);
+        requireActive(account);
+        fraud.check(actor, amount);
+        if (account.getBalance().compareTo(amount) < 0) {
+            throw ApiException.unprocessable("Insufficient funds");
+        }
+        BankTransaction transaction = newTransaction(BankTransaction.Type.FIXED_DEPOSIT_PLACEMENT, amount,
+                actor.id(), idempotencyKey, "Fixed deposit placement");
+        transaction.setFromAccountId(account.getId());
+        transactions.save(transaction);
+        post(transaction, account, LedgerEntry.Direction.DEBIT);
+        audit.log(actor.username(), "FIXED_DEPOSIT_PLACEMENT", "Transaction", transaction.getReference(),
+                amount + " debited from " + account.getAccountNumber());
+    }
+
     @Transactional(readOnly = true)
     public List<HistoryItem> history(AuthUser actor, Long accountId, int page, int size) {
         Account account = accounts.findById(accountId).orElseThrow(() -> ApiException.notFound("Account not found"));
         requireAccess(actor, account);
         return ledger.history(accountId,
                 PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 100)));
+    }
+
+    @Transactional(readOnly = true)
+    public List<HistoryItem> history(AuthUser actor, Long accountId, Instant fromInclusive,
+                                     Instant toExclusive, int size) {
+        Account account = accounts.findById(accountId).orElseThrow(() -> ApiException.notFound("Account not found"));
+        requireAccess(actor, account);
+        if (fromInclusive == null || toExclusive == null || !fromInclusive.isBefore(toExclusive)) {
+            throw ApiException.badRequest("Invalid transaction history date range");
+        }
+        return ledger.historyBetween(accountId, fromInclusive, toExclusive,
+                PageRequest.of(0, Math.min(Math.max(size, 1), 100)));
     }
 
     private void post(BankTransaction transaction, Account account, LedgerEntry.Direction direction) {

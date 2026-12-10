@@ -15,7 +15,7 @@ const loans = [
 
 const accounts = [
   ["Savings account", "A simple everyday account for your money."],
-  ["Fixed deposit", "Set aside money for a planned future."],
+  ["Fixed deposit", "Earn 6.50% p.a. simple interest for a fixed term."],
   ["Current account", "An account for managing day-to-day payments."],
 ];
 
@@ -25,9 +25,7 @@ export default function HomePage() {
   const [prompt, setPrompt] = useState(null);
 
   function openService(path) {
-    if (path === "fixed") {
-      setPrompt(session ? "unavailable" : "login");
-    } else if (!session) {
+    if (!session) {
       setPrompt("login");
     } else {
       navigate(path);
@@ -92,14 +90,14 @@ export default function HomePage() {
           <div className="home-card-grid account-card-grid">
             {accounts.map(([name, description]) => <article className="home-product-card account-product-card" key={name}>
               <span className="home-icon"><Icon name="wallet" /></span><h3>{name}</h3><p>{description}</p>
-              <button type="button" className="home-text-button" onClick={() => openService(name === "Fixed deposit" ? "fixed" : "/")}>{name === "Fixed deposit" ? "Learn more" : "Get started"} <span aria-hidden="true">→</span></button>
+              <button type="button" className="home-text-button" onClick={() => openService(name === "Fixed deposit" ? "/fixed-deposits" : "/")}>{name === "Fixed deposit" ? "Explore" : "Get started"} <span aria-hidden="true">→</span></button>
             </article>)}
           </div>
         </section>
       </main>
 
       <SiteFooter />
-      <LoginPrompt open={Boolean(prompt)} unavailable={prompt === "unavailable"} onClose={() => setPrompt(null)} onLogin={() => {
+      <LoginPrompt open={Boolean(prompt)} onClose={() => setPrompt(null)} onLogin={() => {
         setPrompt(null);
         navigate("/login");
       }} />

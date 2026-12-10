@@ -9,6 +9,7 @@ import ApprovalsPage from "./pages/ApprovalsPage";
 import AuditPage from "./pages/AuditPage";
 import CounterPage from "./pages/CounterPage";
 import DashboardPage from "./pages/DashboardPage";
+import FixedDepositsPage from "./pages/FixedDepositsPage";
 import HomePage from "./pages/HomePage";
 import LoansPage from "./pages/LoansPage";
 import LoginPage from "./pages/LoginPage";
@@ -32,6 +33,8 @@ export default function App() {
             <Route path="accounts" element={<AccountsPage />} />
             <Route path="accounts/:id" element={<AccountPage />} />
             <Route path="transfer" element={<TransferPage />} />
+            <Route path="fixed-deposits" element={session?.role === "CUSTOMER"
+              ? <FixedDepositsPage /> : <Navigate to="/" replace />} />
             <Route path="loans" element={<LoansPage />} />
             <Route path="approvals" element={<ApprovalsPage />} />
             <Route path="staff" element={<StaffPage />} />
