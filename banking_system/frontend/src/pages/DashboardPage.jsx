@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, errorMessage } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
@@ -11,8 +11,11 @@ export default function DashboardPage() {
   const { session } = useAuth();
   const [accounts, setAccounts] = useState([]);
   const [notifications, setNotifications] = useState([]);
+  const [popupNotification, setPopupNotification] = useState(null);
   const [employee, setEmployee] = useState(null);
   const [error, setError] = useState("");
+  const popupCloseButton = useRef(null);
+  const popupStorageKey = `bank.notification.lastPopupId.${session.username}`;
   const load = useCallback(async () => {
     try {
       const [accountResult, notificationResult] = await Promise.all([
@@ -25,8 +28,35 @@ export default function DashboardPage() {
         setEmployee(staffResult.data);
       }
     } catch (e) { setError(errorMessage(e)); }
-  }, [session.role]);
+  }, [session.role, session.username]);
   useEffect(() => { load(); }, [load]);
+
+  useEffect(() => {
+    const latestUnread = notifications.find((item) => !item.read);
+    if (!latestUnread) return;
+    try {
+      const lastPopupId = Number(localStorage.getItem(popupStorageKey) || 0);
+      if (lastPopupId >= Number(latestUnread.id)) return;
+    } catch { /* Continue without persisted popup history. */ }
+    setPopupNotification(latestUnread);
+  }, [notifications, popupStorageKey]);
+
+  useEffect(() => {
+    if (!popupNotification) return undefined;
+    popupCloseButton.current?.focus();
+    function handleKeyDown(event) {
+      if (event.key === "Escape") dismissPopup();
+    }
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [popupNotification]);
+
+  function dismissPopup() {
+    if (popupNotification) {
+      try { localStorage.setItem(popupStorageKey, String(popupNotification.id)); } catch { /* Ignore unavailable storage. */ }
+    }
+    setPopupNotification(null);
+  }
 
   async function markRead() {
     try { await api.post("/api/notifications/read-all"); await load(); }
@@ -35,6 +65,16 @@ export default function DashboardPage() {
 
   return (
     <>
+      {popupNotification && <div className="dialog-backdrop" onMouseDown={(event) => event.target === event.currentTarget && dismissPopup()}>
+        <section className="dialog-card notification-popup" role="dialog" aria-modal="true" aria-labelledby="notification-popup-title">
+          <button ref={popupCloseButton} className="dialog-close" type="button" aria-label="Close notification" onClick={dismissPopup}>×</button>
+          <span className="eyebrow">New update</span>
+          <h2 id="notification-popup-title">Recent notification</h2>
+          <p className="notification-popup-message">{popupNotification.message}</p>
+          <small className="notification-popup-time">{when(popupNotification.createdAt)}</small>
+          <div className="dialog-actions row"><button type="button" onClick={dismissPopup}>Got it</button></div>
+        </section>
+      </div>}
       <PageHeader title="Dashboard" description="A clear view of your accounts, activity, and banking updates." />
       <section className="welcome-banner"><span className="welcome-mark"><Icon name="bank" /></span><div><span className="eyebrow">People's Bank</span><h2>Welcome back, {session.fullName}</h2><p>Your banking, at a glance.</p></div></section>
       {session.role === "CUSTOMER" && <section className="dashboard-quick-actions" aria-label="Quick actions">

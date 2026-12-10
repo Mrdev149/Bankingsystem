@@ -12,7 +12,7 @@ export default function SiteFooter() {
     <footer className="public-footer">
       <div className="public-footer-inner">
         <div><Link className="footer-brand" to="/home"><span className="brand-mark"><Icon name="bank" /></span><strong>People's Bank</strong></Link>
-          <p>Portfolio project. All data is fake. This is not a real bank.</p></div>
+          <p>This is Portfolio project made by abhishek.</p></div>
         <div className="footer-contacts" aria-label="Contact information">
           {contacts.map(([label, number]) => <p key={label}><span>{label}</span><strong>{number}</strong></p>)}
         </div>

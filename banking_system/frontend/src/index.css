@@ -376,6 +376,10 @@ button.home-text-button:hover:not(:disabled) { border: 0; background: transparen
 .dialog-close { position: absolute; top: 12px; right: 12px; width: 36px; min-height: 36px; padding: 0; border-color: transparent; background: transparent; color: var(--muted); font-size: 25px; font-weight: 400; }
 .dialog-close:hover:not(:disabled) { border-color: var(--line); background: var(--soft-section); color: var(--ink); }
 .dialog-actions { gap: 10px; }
+.notification-popup .eyebrow { display: block; margin-bottom: 5px; }
+.notification-popup .notification-popup-message { margin: 0 0 5px; color: var(--ink); }
+.notification-popup .notification-popup-time { color: var(--muted); }
+.notification-popup .dialog-actions { justify-content: flex-end; margin-top: 20px; }
 
 /* customer dashboard quick actions */
 .dashboard-quick-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0 0 20px; }
