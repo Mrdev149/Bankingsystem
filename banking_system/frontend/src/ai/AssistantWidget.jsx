@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, errorMessage } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
+import AssistantMascot from "./AssistantMascot";
 import "./assistant.css";
 
 function getConversationId() {
@@ -55,7 +56,7 @@ export default function AssistantWidget() {
   return (
     <>
       {open && (
-        <section className="ai-panel" aria-label="Banking assistant" role="dialog">
+        <section id="ai-assistant-panel" className="ai-panel" aria-label="Banking assistant" role="dialog">
           <div className="ai-panel-heading">
             <strong>Demo Bank Assistant</strong>
             <button type="button" className="ai-close" aria-label="Close assistant" onClick={() => setOpen(false)}>×</button>
@@ -82,10 +83,7 @@ export default function AssistantWidget() {
           </form>
         </section>
       )}
-      <button type="button" className="ai-fab" aria-label={open ? "Close assistant" : "Open assistant"}
-        aria-expanded={open} onClick={() => setOpen((current) => !current)}>
-        {open ? "×" : "💬"}
-      </button>
+      <AssistantMascot open={open} onClick={() => setOpen((current) => !current)} />
     </>
   );
 }
