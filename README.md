@@ -31,7 +31,7 @@ For a fast development loop, start only `db` with Docker Compose, then run `.\ba
 
 ## Deployment
 
-The Render blueprint describes a Spring Boot API and static frontend; PostgreSQL connection values are supplied from Neon as separate environment variables. Set `VITE_API_URL` on the static site and `CORS_ORIGINS` on the API after the first deployment. See [`docs/architecture.md`](docs/architecture.md) and [`docs/adr/0001-monolith-live-microservices-in-repo.md`](docs/adr/0001-monolith-live-microservices-in-repo.md).
+Follow the step-by-step [Render deployment guide](docs/deployment-render.md) to create the hosted PostgreSQL database, deploy the Blueprint, configure environment variables, and verify the frontend and API. See [`docs/architecture.md`](docs/architecture.md) and [`docs/adr/0001-monolith-live-microservices-in-repo.md`](docs/adr/0001-monolith-live-microservices-in-repo.md) for architecture details.
 
 GitHub Actions builds and verifies the backend and frontend. The optional keep-warm workflow uses the `API_URL` repository variable as a backup to an uptime monitor.
 
